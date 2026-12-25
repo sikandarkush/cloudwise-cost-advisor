@@ -10,10 +10,13 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
-// Health check endpoint
+// Hackathon required /health endpoint
 app.get("/health", (req, res) => {
   res.json({
     status: "OK",
+    roll_no: "250320153",
+    problem: "Problem 2: CloudWise",
+    commit: process.env.RENDER_GIT_COMMIT || "1f58d19",
     service: "CloudWise API",
     database:
       mongoose.connection.readyState === 1
@@ -22,24 +25,19 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Main API routes
 app.use("/api", cloudRoutes);
 
-// Start server & attempt MongoDB connection
 async function startServer() {
   if (process.env.MONGO_URI) {
     try {
       await mongoose.connect(process.env.MONGO_URI);
-      console.log("✅ Connected to MongoDB Atlas");
+      console.log("Connected to MongoDB Atlas");
     } catch (err) {
-      console.warn("⚠️ MongoDB connection failed, running in In-Memory mode:", err.message);
+      console.warn("MongoDB connection failed, running in In-Memory mode:", err.message);
     }
-  } else {
-    console.log("ℹ️ No MONGO_URI found in .env — running in In-Memory Demo Mode");
   }
-
   app.listen(PORT, () => {
-    console.log(`🚀 CloudWise Backend running on http://localhost:${PORT}`);
+    console.log("CloudWise Backend running on port " + PORT);
   });
 }
 
